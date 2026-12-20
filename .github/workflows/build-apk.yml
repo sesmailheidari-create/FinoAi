@@ -16,7 +16,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon
+                - name: Fix JVM compatibility
+        run: |
+          cat >> app/build.gradle.kts <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          kotlin {
+              jvmToolchain(17)
+          }
+          EOF
+        working-directory: FinoAI_Android_Project
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
         working-directory: FinoAI_Android_Project
       - uses: actions/upload-artifact@v4
         with:
