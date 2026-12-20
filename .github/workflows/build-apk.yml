@@ -1,42 +1,55 @@
 name: Build FinoAI APK
+
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+push:
+branches: [main]
+workflow_dispatch:
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: unzip -q -o FinoAI_with_GitHub_build.zip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-                - name: Fix JVM compatibility
-        run: |
-          cat >> app/build.gradle.kts <<'EOF'
+build:
+runs-on: ubuntu-latest
 
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
+steps:
+  - name: Download source
+    uses: actions/checkout@v4
+
+  - name: Extract project
+    run: |
+      unzip -q -o FinoAI_with_GitHub_build.zip
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.9'
+
+  - name: Fix Java and Kotlin versions
+    working-directory: FinoAI_Android_Project
+    run: |
+      cat >> app/build.gradle.kts <<'EOF'
+
+      android {
+          compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
           }
-
-          kotlin {
-              jvmToolchain(17)
+          kotlinOptions {
+              jvmTarget = "17"
           }
-          EOF
-        working-directory: FinoAI_Android_Project
+      }
+      EOF
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
-        working-directory: FinoAI_Android_Project
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FinoAI-APK
-          path: FinoAI_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+  - name: Build APK
+    working-directory: FinoAI_Android_Project
+    run: gradle assembleDebug --no-daemon
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: FinoAI-APK
+      path: FinoAI_Android_Project/app/build/outputs/apk/debug/app-debug.apk
