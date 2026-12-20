@@ -1,4 +1,4 @@
- name: Build FinoAI APK
+name: Build FinoAI APK
 on:
   push:
     branches: [main]
