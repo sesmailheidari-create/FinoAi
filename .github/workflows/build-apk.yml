@@ -31,17 +31,11 @@
           }
         },
         {
-          "name": "Fix JVM",
-          "working-directory": "FinoAI_Android_Project",
-          "run": "python3 -c 'p=\"app/build.gradle.kts\";s=open(p).read();s=s.replace(\"android {\", \"android {\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }\\n    kotlinOptions {\\n        jvmTarget = \\\"17\\\"\\n    }\", 1);open(p,\"w\").write(s)'"
-        },
-        {
           "name": "Build APK",
           "working-directory": "FinoAI_Android_Project",
           "run": "gradle assembleDebug --no-daemon"
         },
         {
-          "name": "Upload APK",
           "uses": "actions/upload-artifact@v4",
           "with": {
             "name": "FinoAI-APK",
