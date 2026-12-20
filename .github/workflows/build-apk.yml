@@ -1,63 +1,58 @@
-name: Build FinoAI APK
-
-on:
-push:
-branches:
-- main
-workflow_dispatch:
-
-jobs:
-build:
-runs-on: ubuntu-latest
-
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-
-  - name: Find and extract ZIP
-    run: |
-      ZIP_FILE=$(find . -type f -iname "*.zip" ! -path "./.git/*" | head -n 1)
-
-      if [ -z "$ZIP_FILE" ]; then
-        echo "ERROR: No ZIP file found in repository"
-        echo "Repository files:"
-        find . -maxdepth 4 -type f
-        exit 1
-      fi
-
-      echo "Found ZIP: $ZIP_FILE"
-      unzip -q -o "$ZIP_FILE"
-
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
-
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.9'
-
-  - name: Locate project
-    run: |
-      PROJECT_DIR=$(find . -type f -name "settings.gradle*" -printf '%h\n' | head -n 1)
-
-      if [ -z "$PROJECT_DIR" ]; then
-        echo "ERROR: Gradle project not found"
-        find . -maxdepth 5 -type f
-        exit 1
-      fi
-
-      echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-      echo "Found project: $PROJECT_DIR"
-
-  - name: Build APK
-    run: gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: FinoAI-APK
-      path: "**/build/outputs/apk/debug/app-debug.apk"
-      if-no-files-found: error
+{
+"name": "Build FinoAI APK",
+"on": {
+"push": {
+"branches": ["main"]
+},
+"workflow_dispatch": {}
+},
+"jobs": {
+"build": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Checkout repository",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Find and extract ZIP",
+"shell": "bash",
+"run": "ZIP_FILE=$(find . -type f -iname '.zip' ! -path './.git/' | head -n 1)\nif [ -z "$ZIP_FILE" ]; then\n  echo 'No ZIP file found'\n  find . -maxdepth 4 -type f\n  exit 1\nfi\necho "Found: $ZIP_FILE"\nunzip -q -o "$ZIP_FILE""
+},
+{
+"name": "Setup Java",
+"uses": "actions/setup-java@v4",
+"with": {
+"distribution": "temurin",
+"java-version": "17"
+}
+},
+{
+"name": "Setup Gradle",
+"uses": "gradle/actions/setup-gradle@v4",
+"with": {
+"gradle-version": "8.9"
+}
+},
+{
+"name": "Locate project",
+"shell": "bash",
+"run": "PROJECT_DIR=$(find . -type f -name 'settings.gradle*' -printf '%h\n' | head -n 1)\nif [ -z "$PROJECT_DIR" ]; then\n  echo 'Gradle project not found'\n  find . -maxdepth 5 -type f\n  exit 1\nfi\necho "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"\necho "Found project: $PROJECT_DIR""
+},
+{
+"name": "Build APK",
+"run": "gradle -p "$PROJECT_DIR" assembleDebug --no-daemon"
+},
+{
+"name": "Upload APK",
+"uses": "actions/upload-artifact@v4",
+"with": {
+"name": "FinoAI-APK",
+"path": "**/build/outputs/apk/debug/app-debug.apk",
+"if-no-files-found": "error"
+}
+}
+]
+}
+}
+}
