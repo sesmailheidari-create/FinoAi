@@ -1,7 +1,0 @@
-unzip -o FinoAI_with_GitHub_build.zip
-cp -R FinoAI_Android_Project/. .
-rm -rf FinoAI_Android_Project
-rm -f Fino
-git add .
-git commit -m "Add FinoAI source"
-git push
