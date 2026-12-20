@@ -1,0 +1,6 @@
+unzip -o FinoAI_GitHub_Ready.zip
+cp -R FinoAI_Android_Project/. .
+rm -rf FinoAI_Android_Project
+git add .
+git commit -m "Extract FinoAI project"
+git push
